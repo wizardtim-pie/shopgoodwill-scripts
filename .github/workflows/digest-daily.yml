@@ -1,0 +1,35 @@
+# .github/workflows/digest-daily.yml
+# Tier 1: once-a-day planning digest of everything ending within ~26h.
+name: SGW daily digest
+
+on:
+  schedule:
+    # 12:00 UTC ≈ 8 AM Atlanta (EDT) / 7 AM (EST). GitHub cron is UTC-only.
+    - cron: "0 12 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Restore seen-list (daily)
+        uses: actions/cache@v4
+        with:
+          path: seen_daily.json
+          key: sgw-seen-daily-${{ github.run_id }}
+          restore-keys: sgw-seen-daily-
+      - name: Run daily digest
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO:  ${{ secrets.EMAIL_TO }}
+        run: >
+          python ending_soon_digest.py
+          --window-hours 26
+          --seen-file seen_daily.json
+          --label "Daily digest"

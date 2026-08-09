@@ -1,0 +1,41 @@
+# .github/workflows/digest-endingsoon.yml
+# Tier 2: intraday heads-up for matches ending within ~4h, so you can open the
+# app and set a max bid in time. Own seen-list, so it never mutes the daily tier.
+name: SGW ending-soon alert
+
+on:
+  schedule:
+    # Every 3h during Atlanta waking hours (EDT). UTC hours 11,14,17,20,23,2
+    # ≈ 7a,10a,1p,4p,7p,10p ET. Winter (EST) shifts these ~1h earlier.
+    # Prefer round-the-clock and don't mind a couple of overnight emails?
+    # Replace the line below with:  - cron: "0 */3 * * *"
+    - cron: "0 11,14,17,20,23,2 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Restore seen-list (ending-soon)
+        uses: actions/cache@v4
+        with:
+          path: seen_endingsoon.json
+          key: sgw-seen-endingsoon-${{ github.run_id }}
+          restore-keys: sgw-seen-endingsoon-
+      - name: Run ending-soon alert
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO:  ${{ secrets.EMAIL_TO }}
+        # window 4h with a 3h cadence = ~1h overlap, so nothing slips between
+        # runs; the seen-list stops the overlap from double-emailing.
+        run: >
+          python ending_soon_digest.py
+          --window-hours 4
+          --seen-file seen_endingsoon.json
+          --label "Ending soon"
