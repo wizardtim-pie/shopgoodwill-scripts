@@ -10,4 +10,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install -q -r requirements.txt
-      - run: python probe.py
+      - run: |
+          python ending_soon_digest.py --config config.watches.json --window-hours 32 --stop-at-cutoff --max-pages 100 --show-utc --seen-file s.json --label Watches --dry-run > out.txt
+          head -1 out.txt; wc -c out.txt; grep -o 'ends at [^ ]*' out.txt | sort | sed -n '1p;$p'; grep -o 'item/[0-9]*' out.txt | sort | uniq -d | wc -l
+          sleep 5; python ending_soon_digest.py --config config.sunglasses.json --window-hours 32 --stop-at-cutoff --max-pages 25 --show-utc --seen-file t.json --label Sunglasses --dry-run | head -1

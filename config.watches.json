@@ -1,40 +1,7 @@
 {
-  "//": "Men's watch search for the Watch flip board. Used only by digest-watches.yml. highPrice hides auctions already over $150. Titles that match skip_title_regex are left out unless keep_title_regex also matches.",
+  "//": "Men's watch search for the Watch flip board. Used only by digest-watches.yml. Category 89 is all watches; skip_categories removes the women's and children's ones. highPrice hides auctions already over $150. Titles matching skip_title_regex are left out unless keep_title_regex also matches.",
   "saved_queries": {
-    "Men's Watches": {
-      "isSize": false,
-      "isWeddingCatagory": "false",
-      "isMultipleCategoryIds": false,
-      "isFromHeaderMenuTab": false,
-      "layout": "",
-      "searchText": "",
-      "selectedGroup": "",
-      "selectedCategoryIds": "340",
-      "selectedSellerIds": "",
-      "lowPrice": "0",
-      "highPrice": "150",
-      "searchBuyNowOnly": "",
-      "searchPickupOnly": "false",
-      "searchNoPickupOnly": "false",
-      "searchOneCentShippingOnly": "false",
-      "searchDescriptions": "false",
-      "searchClosedAuctions": "false",
-      "closedAuctionEndingDate": "1/1/1",
-      "closedAuctionDaysBack": "7",
-      "searchCanadaShipping": "false",
-      "searchInternationalShippingOnly": "false",
-      "sortColumn": "1",
-      "sortDescending": "false",
-      "savedSearchId": 0,
-      "useBuyerPrefs": "true",
-      "searchUSOnlyShipping": "false",
-      "categoryLevelNo": "1",
-      "categoryLevel": 1,
-      "categoryId": 0,
-      "partNumber": "",
-      "catIds": ""
-    },
-    "Watches (unsorted)": {
+    "Watches": {
       "isSize": false,
       "isWeddingCatagory": "false",
       "isMultipleCategoryIds": false,
@@ -68,6 +35,10 @@
       "catIds": ""
     }
   },
+  "skip_categories": [
+    "Women's Watches",
+    "Children's Watches"
+  ],
   "skip_title_regex": "\\b(wom[ae]n'?s?|lad(y|ies)'?s?|girls?'?s?|kids?|child(ren)?'?s?)\\b|smart ?watch|apple watch|fitbit",
   "keep_title_regex": "\\b(m[ae]n'?s|unisex)\\b",
   "max_price_by_query": {}
