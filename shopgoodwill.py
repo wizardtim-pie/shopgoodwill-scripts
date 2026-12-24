@@ -402,13 +402,20 @@ class Shopgoodwill:
         ).json()
 
     def get_query_results(
-        self, query_json: Dict, page_size: Optional[int] = 40
+        self,
+        query_json: Dict,
+        page_size: Optional[int] = 40,
+        stop_when=None,
+        max_pages: Optional[int] = None,
     ) -> List[Dict]:
         """
         Given a valid query JSON, return the results of the query
 
         :param query_json: A valid Shopgoodwill query JSON
         :type query_json: Dict
+        :param stop_when: Optional function given the last listing on a page;
+            return True to stop asking for more pages
+        :param max_pages: Optional hard limit on how many pages to request
         :return: A list of query results across all valid result pages
         :rtype: List[Dict]
         """
@@ -439,6 +446,11 @@ class Shopgoodwill:
             else:
                 tmp_query_json["page"] += 1
                 total_listings += page_listings
+
+                if stop_when is not None and stop_when(page_listings[-1]):
+                    return total_listings
+                if max_pages is not None and tmp_query_json["page"] > max_pages:
+                    return total_listings
 
                 # break if we've seen all that we expect to see
                 if (

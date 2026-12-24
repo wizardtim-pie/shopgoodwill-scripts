@@ -1,0 +1,39 @@
+# Once-a-day list of sunglasses auctions ending within ~32h.
+# Claude reads this email each afternoon and updates the Shades flip board.
+name: SGW sunglasses digest
+
+on:
+  schedule:
+    # 12:17 UTC. GitHub often starts these hours late, so expect ~1 PM Atlanta.
+    - cron: "17 12 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Restore seen-list (sunglasses)
+        uses: actions/cache@v4
+        with:
+          path: seen_sunglasses.json
+          key: sgw-seen-sunglasses-${{ github.run_id }}
+          restore-keys: sgw-seen-sunglasses-
+      - name: Run sunglasses digest
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO:  ${{ secrets.EMAIL_TO }}
+        run: >
+          python ending_soon_digest.py
+          --config config.sunglasses.json
+          --window-hours 32
+          --stop-at-cutoff
+          --max-pages 25
+          --show-utc
+          --seen-file seen_sunglasses.json
+          --label "Sunglasses"
