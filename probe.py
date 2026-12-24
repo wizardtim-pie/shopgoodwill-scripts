@@ -8,8 +8,13 @@ cut=datetime.now(timezone.utc)+timedelta(hours=32)
 def past(i):
     try: return s.convert_timestamp_to_datetime(i['endTime'])>cut
     except Exception: return False
+import time,sys
+try: print('CONTROL sunglasses ok',len(s.get_query_results(base,max_pages=1)))
+except Exception as e:
+    r=getattr(e,'response',None); print('CONTROL ERR',e, r is not None and (dict(r.headers), r.text[:600])); sys.exit(0)
+time.sleep(5)
 for t in ['watch',"men's watch",'mens watch','wristwatch','watches']:
-    q=copy.deepcopy(base); q['searchText']=t; q['highPrice']='150'
+    time.sleep(8); q=copy.deepcopy(base); q['searchText']=t; q['highPrice']='150'
     try: r=s.get_query_results(q,stop_when=past,max_pages=40)
     except Exception as e: print('ERR',t,e); continue
     r=[i for i in r if not past(i)]
