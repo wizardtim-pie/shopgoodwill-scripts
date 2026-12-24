@@ -1,0 +1,33 @@
+# Looks up one auction's current price for a bid reminder. Read-only.
+# Started by the Claude reminder task, or by hand from the Actions tab.
+name: SGW bid check
+run-name: Bid check ${{ inputs.item_id || 'self-test' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      item_id:
+        description: ShopGoodwill item number
+        required: true
+  pull_request:
+    paths:
+      - check_bid.py
+      - .github/workflows/check-bid.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q -r requirements.txt
+      - name: Check the current bid
+        env:
+          ITEM_ID: ${{ inputs.item_id || '287886239' }}
+        run: python check_bid.py "$ITEM_ID"
