@@ -9,7 +9,7 @@
       "layout": "",
       "searchText": "",
       "selectedGroup": "",
-      "selectedCategoryIds": "",
+      "selectedCategoryIds": "340",
       "selectedSellerIds": "",
       "lowPrice": "0",
       "highPrice": "150",
@@ -28,11 +28,11 @@
       "savedSearchId": 0,
       "useBuyerPrefs": "true",
       "searchUSOnlyShipping": "false",
-      "categoryLevelNo": "3",
-      "categoryLevel": 3,
-      "categoryId": 340,
+      "categoryLevelNo": "1",
+      "categoryLevel": 1,
+      "categoryId": 0,
       "partNumber": "",
-      "catIds": "-1,6,89,340"
+      "catIds": ""
     },
     "Watches (unsorted)": {
       "isSize": false,
@@ -42,7 +42,7 @@
       "layout": "",
       "searchText": "",
       "selectedGroup": "",
-      "selectedCategoryIds": "",
+      "selectedCategoryIds": "89",
       "selectedSellerIds": "",
       "lowPrice": "0",
       "highPrice": "150",
@@ -61,11 +61,11 @@
       "savedSearchId": 0,
       "useBuyerPrefs": "true",
       "searchUSOnlyShipping": "false",
-      "categoryLevelNo": "2",
-      "categoryLevel": 2,
-      "categoryId": 89,
+      "categoryLevelNo": "1",
+      "categoryLevel": 1,
+      "categoryId": 0,
       "partNumber": "",
-      "catIds": "-1,6,89"
+      "catIds": ""
     }
   },
   "skip_title_regex": "\\b(wom[ae]n'?s?|lad(y|ies)'?s?|girls?'?s?|kids?|child(ren)?'?s?)\\b|smart ?watch|apple watch|fitbit",

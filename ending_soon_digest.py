@@ -83,7 +83,6 @@ def collect_matches(sgw, saved_queries, now, cutoff, max_price_by_query,
                     keep_title=None):
     """Return list of match dicts across all queries, filtered by end window."""
     matches = []
-    found = set()
 
     def past_cutoff(item):
         """Searches are sorted ending-soonest, so later pages end later still."""
@@ -125,11 +124,6 @@ def collect_matches(sgw, saved_queries, now, cutoff, max_price_by_query,
                     and not (keep_title
                              and re.search(keep_title, title, re.I))):
                 continue
-
-            # the same auction can match more than one search
-            if item.get(ITEM_ID_FIELD) in found:
-                continue
-            found.add(item.get(ITEM_ID_FIELD))
 
             matches.append({
                 "query": name,
