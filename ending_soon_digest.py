@@ -22,6 +22,7 @@ and the price candidates match what the API actually returns today.
 import argparse
 import json
 import os
+import re
 import smtplib
 import sys
 import traceback
@@ -78,9 +79,11 @@ def prune_seen(seen, now):
 
 
 def collect_matches(sgw, saved_queries, now, cutoff, max_price_by_query,
-                    stop_at_cutoff=False, max_pages=None):
+                    stop_at_cutoff=False, max_pages=None, skip_title=None,
+                    keep_title=None):
     """Return list of match dicts across all queries, filtered by end window."""
     matches = []
+    found = set()
 
     def past_cutoff(item):
         """Searches are sorted ending-soonest, so later pages end later still."""
@@ -116,6 +119,17 @@ def collect_matches(sgw, saved_queries, now, cutoff, max_price_by_query,
             price = get_price(item)
             if cap is not None and price is not None and price > cap:
                 continue
+
+            title = str(item.get(TITLE_FIELD) or "")
+            if (skip_title and re.search(skip_title, title, re.I)
+                    and not (keep_title
+                             and re.search(keep_title, title, re.I))):
+                continue
+
+            # the same auction can match more than one search
+            if item.get(ITEM_ID_FIELD) in found:
+                continue
+            found.add(item.get(ITEM_ID_FIELD))
 
             matches.append({
                 "query": name,
@@ -224,7 +238,9 @@ def main():
 
     matches = collect_matches(sgw, saved_queries, now, cutoff,
                               max_price_by_query,
-                              args.stop_at_cutoff, args.max_pages)
+                              args.stop_at_cutoff, args.max_pages,
+                              config.get("skip_title_regex"),
+                              config.get("keep_title_regex"))
 
     # de-dupe against items already emailed on a previous run
     try:
