@@ -77,12 +77,25 @@ def prune_seen(seen, now):
     return kept
 
 
-def collect_matches(sgw, saved_queries, now, cutoff, max_price_by_query):
+def collect_matches(sgw, saved_queries, now, cutoff, max_price_by_query,
+                    stop_at_cutoff=False, max_pages=None):
     """Return list of match dicts across all queries, filtered by end window."""
     matches = []
+
+    def past_cutoff(item):
+        """Searches are sorted ending-soonest, so later pages end later still."""
+        try:
+            return sgw.convert_timestamp_to_datetime(
+                item[END_TIME_FIELD]) > cutoff
+        except Exception:
+            return False
+
     for name, query in saved_queries.items():
         try:
-            results = sgw.get_query_results(query)
+            results = sgw.get_query_results(
+                query,
+                stop_when=past_cutoff if stop_at_cutoff else None,
+                max_pages=max_pages)
         except Exception as exc:  # one bad query shouldn't kill the run
             print(f"[warn] query '{name}' failed: {exc}", file=sys.stderr)
             continue
@@ -116,7 +129,7 @@ def collect_matches(sgw, saved_queries, now, cutoff, max_price_by_query):
     return matches
 
 
-def build_email_html(matches, now, label):
+def build_email_html(matches, now, label, show_utc=False):
     rows = []
     for m in matches:
         url = ITEM_URL.format(item_id=m["item_id"])
@@ -124,11 +137,13 @@ def build_email_html(matches, now, label):
         bids = f" · {m['bids']} bid(s)" if m.get("bids") is not None else ""
         left = humanize_delta(m["end_dt"] - now)
         end_local = m["end_dt"].astimezone().strftime("%a %-I:%M %p")
+        utc = (m["end_dt"].astimezone(timezone.utc)
+               .strftime(" · ends at %Y-%m-%dT%H:%MZ") if show_utc else "")
         rows.append(
             f"<li style='margin:0 0 12px'>"
             f"<a href='{escape(url)}'>{escape(str(m['title']))}</a><br>"
             f"<span style='color:#555;font-size:13px'>"
-            f"{price}{bids} · ends in {left} (≈{end_local}) · "
+            f"{price}{bids} · ends in {left} (≈{end_local}){utc} · "
             f"<em>{escape(m['query'])}</em></span></li>"
         )
     body = "".join(rows)
@@ -170,6 +185,13 @@ def main():
     ap.add_argument("--label", default="Ending soon",
                     help="tier label shown in the subject/intro "
                          "(e.g. 'Daily digest' vs 'Ending soon')")
+    ap.add_argument("--stop-at-cutoff", action="store_true",
+                    help="stop paging once listings end after the window; "
+                         "needs searches sorted ending-soonest")
+    ap.add_argument("--max-pages", type=int, default=None,
+                    help="hard limit on result pages requested per search")
+    ap.add_argument("--show-utc", action="store_true",
+                    help="add each auction's exact UTC end time to the email")
     ap.add_argument("--dry-run", action="store_true",
                     help="print the digest instead of emailing")
     ap.add_argument("--debug", action="store_true",
@@ -201,7 +223,8 @@ def main():
     cutoff = now + timedelta(hours=args.window_hours)
 
     matches = collect_matches(sgw, saved_queries, now, cutoff,
-                              max_price_by_query)
+                              max_price_by_query,
+                              args.stop_at_cutoff, args.max_pages)
 
     # de-dupe against items already emailed on a previous run
     try:
@@ -216,7 +239,7 @@ def main():
     if not fresh:
         print("No new ending-soon matches; nothing to email.")
     else:
-        html = build_email_html(fresh, now, args.label)
+        html = build_email_html(fresh, now, args.label, args.show_utc)
         subject = f"ShopGoodwill · {args.label}: {len(fresh)} item(s)"
         if args.dry_run:
             print(subject)

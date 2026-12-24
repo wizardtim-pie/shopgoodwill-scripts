@@ -1,0 +1,39 @@
+{
+  "//": "Sunglasses search for the Shades flip board. Used only by digest-sunglasses.yml. highPrice hides auctions already over $100.",
+  "saved_queries": {
+    "Sunglasses": {
+      "isSize": false,
+      "isWeddingCatagory": "false",
+      "isMultipleCategoryIds": false,
+      "isFromHeaderMenuTab": false,
+      "layout": "",
+      "searchText": "sunglasses",
+      "selectedGroup": "",
+      "selectedCategoryIds": "",
+      "selectedSellerIds": "",
+      "lowPrice": "0",
+      "highPrice": "100",
+      "searchBuyNowOnly": "",
+      "searchPickupOnly": "false",
+      "searchNoPickupOnly": "false",
+      "searchOneCentShippingOnly": "false",
+      "searchDescriptions": "false",
+      "searchClosedAuctions": "false",
+      "closedAuctionEndingDate": "1/1/1",
+      "closedAuctionDaysBack": "7",
+      "searchCanadaShipping": "false",
+      "searchInternationalShippingOnly": "false",
+      "sortColumn": "1",
+      "sortDescending": "false",
+      "savedSearchId": 0,
+      "useBuyerPrefs": "true",
+      "searchUSOnlyShipping": "false",
+      "categoryLevelNo": "1",
+      "categoryLevel": 1,
+      "categoryId": 0,
+      "partNumber": "",
+      "catIds": ""
+    }
+  },
+  "max_price_by_query": {}
+}
