@@ -22,6 +22,7 @@ and the price candidates match what the API actually returns today.
 import argparse
 import json
 import os
+import re
 import smtplib
 import sys
 import traceback
@@ -78,7 +79,8 @@ def prune_seen(seen, now):
 
 
 def collect_matches(sgw, saved_queries, now, cutoff, max_price_by_query,
-                    stop_at_cutoff=False, max_pages=None):
+                    stop_at_cutoff=False, max_pages=None, skip_title=None,
+                    keep_title=None, skip_categories=()):
     """Return list of match dicts across all queries, filtered by end window."""
     matches = []
 
@@ -115,6 +117,14 @@ def collect_matches(sgw, saved_queries, now, cutoff, max_price_by_query,
 
             price = get_price(item)
             if cap is not None and price is not None and price > cap:
+                continue
+
+            if item.get("categoryName") in skip_categories:
+                continue
+            title = str(item.get(TITLE_FIELD) or "")
+            if (skip_title and re.search(skip_title, title, re.I)
+                    and not (keep_title
+                             and re.search(keep_title, title, re.I))):
                 continue
 
             matches.append({
@@ -224,7 +234,10 @@ def main():
 
     matches = collect_matches(sgw, saved_queries, now, cutoff,
                               max_price_by_query,
-                              args.stop_at_cutoff, args.max_pages)
+                              args.stop_at_cutoff, args.max_pages,
+                              config.get("skip_title_regex"),
+                              config.get("keep_title_regex"),
+                              config.get("skip_categories", ()))
 
     # de-dupe against items already emailed on a previous run
     try:
